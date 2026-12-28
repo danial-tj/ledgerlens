@@ -1,0 +1,55 @@
+<% content_for :title, "Imports" %>
+<div class="heading">
+  <div>
+    <h1>Activity imports</h1>
+    <div class="crumb"><%= @actor.workspace.name %><span>·</span>Activity sources</div>
+  </div>
+  <% if @connection && @clio_ready %>
+    <%= button_to "Sync Clio", clio_sync_path, class: "btn primary" %>
+  <% elsif !@connection && @destination && @actor.reviewer? %>
+    <%= button_to "Import sample activities", imports_path, class: "btn primary" %>
+  <% end %>
+</div>
+<% if flash[:notice] %><div class="notice" role="status"><%= flash[:notice] %></div><% end %>
+<% if flash[:alert] %><div class="notice" role="alert"><%= flash[:alert] %></div><% end %>
+<%= render "clio" if @connection %>
+<section class="panel inset">
+  <h2>Sample activities <span class="chip included">Local</span></h2>
+  <p class="muted">This sample uses fictional records and has no connection to Clio. Import again to check for changes while keeping your review decisions.</p>
+  <% if @connection %>
+    <div class="actions sample-actions">
+      <%= button_to "Import sample activities", imports_path, class: "btn" if @destination %>
+      <%= button_to "Try Clio sample", clio_sample_path, class: "btn" %>
+    </div>
+  <% end %>
+  <% if @destination %>
+    <div class="invoice-line">
+      <span><strong><%= @destination.client %></strong> · <%= @destination.name %></span>
+      <%= link_to "Open review desk", root_path(matter_id: @destination.id), class: "text-link" %>
+    </div>
+    <% if @activities.empty? %>
+      <p>The sample contains two matching intervals and one activity with a date and duration only.</p>
+      <% unless @actor.reviewer? %><p>Switch to a reviewer to import the sample.</p><% end %>
+    <% end %>
+    <% @activities.each do |activity| %>
+      <div class="invoice-line">
+        <div>
+          <strong><%= activity.original["note"] %></strong>
+          <small><%= activity.external_id %> · <%= activity.timekeeper.name %> · last checked <time data-at="<%= activity.last_seen_at.iso8601 %>"></time></small>
+          <% if activity.changed_at_source? %>
+            <p>Source changed. The original draft is preserved.</p>
+            <p class="reason">Latest source values <%= activity.latest.to_json %></p>
+          <% end %>
+        </div>
+        <% if activity.time_entry %>
+          <span><%= interval(started_at: activity.original["start"], ended_at: activity.original["end"]) %> · <%= activity.time_entry.included? ? "Included" : "Excluded" %></span>
+        <% else %>
+          <span><%= activity.original["date"] %> · <%= activity.original["duration_minutes"] %> min<small>Interval unknown · outside draft</small></span>
+        <% end %>
+      </div>
+    <% end %>
+  <% else %>
+    <p>No sample activities are mapped to this workspace.</p>
+  <% end %>
+</section>
+<%= render "clio" if @clio_records && !@connection %>

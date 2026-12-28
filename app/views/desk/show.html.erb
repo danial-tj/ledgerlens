@@ -1,0 +1,19 @@
+<%= render "walkthrough" if @samples %>
+<div class="workspace">
+  <div class="ledger-column">
+    <%= render "heading" %>
+    <%= render "summary" %>
+    <%= render "entries" %>
+    <% if @draft[:audit_events].any? %>
+      <section class="activity">
+        <div class="panel-head">
+          <h2>Recent activity</h2>
+          <%= link_to audit_path(matter_id: @matter.id), class: "text-link" do %>View audit trail<%= icon(:arrow, 15) %><% end %>
+        </div>
+        <%= render "events", events: @draft[:audit_events].first(3), compact: true %>
+      </section>
+    <% end %>
+  </div>
+  <%= render "review" %>
+</div>
+<%= render "dialogs" %>

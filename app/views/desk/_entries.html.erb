@@ -1,0 +1,54 @@
+<section class="ledger">
+  <div class="panel-head">
+    <h2>Time entries <span class="count"><%= @draft[:entries].size %></span></h2>
+    <% if @draft[:entries].any? %>
+      <label class="filter"><%= icon(:filter, 16) %>
+        <select id="status" aria-label="Filter entries by status">
+          <option value="all">All statuses</option>
+          <option value="flagged">In review</option>
+          <option value="included">Included</option>
+          <option value="excluded">Excluded</option>
+        </select>
+        <%= icon(:down, 13) %>
+      </label>
+    <% end %>
+  </div>
+  <% if @draft[:entries].any? %>
+    <table class="entries">
+      <thead><tr><th>Entry</th><th>Time</th><th>Status</th><th>Amount</th></tr></thead>
+      <% @draft[:entries].group_by { |e| e[:started_at][0, 10] }.sort.reverse_each do |date, rows| %>
+        <tbody>
+          <tr class="date"><th colspan="4" scope="rowgroup">
+            <span><%= icon(:calendar, 14) %><time data-date="<%= rows.first[:started_at] %>"><%= date %></time></span>
+          </th></tr>
+          <% rows.each do |row| %>
+            <% status = !row[:included] ? "excluded" : (@flagged.include?(row[:id]) ? "flagged" : "included") %>
+            <tr id="record-<%= row[:id] %>" class="entry-row <%= status %>" data-entry="<%= row[:id] %>" data-status="<%= status %>">
+              <td>
+                <button class="entry-link plain" data-open="entry-<%= row[:id] %>" title="Show entry details">
+                  <span class="letter"><%= row[:sample_key] || icon(:file, 16) %></span>
+                  <span><strong><%= row[:note] %></strong><small><%= row[:timekeeper] %><%= " · Fixture" if row[:source_id] %></small></span>
+                </button>
+              </td>
+              <td><%= interval(row) %><small><%= elapsed(row[:duration_seconds]) %></small></td>
+              <td><span class="status <%= status %>"><%= icon({ "flagged" => :waiting, "included" => :included, "excluded" => :off }.fetch(status), 15) %><%= status == "flagged" ? "In review" : status.capitalize %></span></td>
+              <td class="amount"><%= money(row[:amount_cents]) %></td>
+            </tr>
+          <% end %>
+        </tbody>
+      <% end %>
+    </table>
+    <p id="no-results" class="blank" hidden>No entries have this status.</p>
+    <div class="table-foot">
+      <span><%= icon(:globe, 14) %><span data-zone>UTC</span></span>
+      <span>All amounts in CAD</span>
+    </div>
+  <% else %>
+    <div class="blank ledger-blank">
+      <div class="sheet-art" aria-hidden="true"><span></span><span></span><span></span><%= icon(:clock, 30) %></div>
+      <h3>No time recorded yet</h3>
+      <p>Log your first entry for <%= @matter.client %><% if @samples %><span class="sample-hint"> or try a sample with two overlapping calls</span><% end %>.</p>
+      <% if @samples %><button id="load-sample" class="btn">Load sample entries<%= icon(:arrow, 15) %></button><% end %>
+    </div>
+  <% end %>
+</section>

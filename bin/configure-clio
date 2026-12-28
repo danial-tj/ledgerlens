@@ -1,0 +1,48 @@
+#!/usr/bin/env ruby
+# Local, single-user setup. Credentials never travel in command-line arguments.
+require "io/console"
+require "json"
+require "tempfile"
+require "fileutils"
+
+abort "Use an interactive terminal to keep the secret private." unless $stdin.tty?
+Dir.chdir(File.expand_path("..", __dir__))
+FileUtils.mkdir_p(".local", mode: 0700)
+path = ".local/clio.json"
+if File.exist?(path)
+  print "Replace the existing local Clio settings? [y/N] "
+  exit unless $stdin.gets.to_s.strip.downcase == "y"
+end
+puts "Canadian Clio Manage trial · use fictional activities only."
+puts "Register http://127.0.0.1:3100/clio/callback as the redirect URI."
+
+def prompt(label, hidden: false)
+  read = lambda do
+    print "#{label} "
+    $stdout.flush
+    $stdin.gets
+  end
+  line = hidden ? $stdin.noecho { read.call } : read.call
+  puts if hidden
+  abort "Setup cancelled. No settings changed." if line.to_s.strip.empty?
+  line.strip
+end
+
+options = {
+  "CLIO_REGION" => "CA", "CLIO_REDIRECT_URI" => "http://127.0.0.1:3100/clio/callback",
+  "CLIO_CLIENT_ID" => prompt("Application ID"),
+  "CLIO_CLIENT_SECRET" => prompt("Client secret (hidden)", hidden: true),
+  "CLIO_MATTER_ID" => prompt("Fictional matter ID"),
+  "CLIO_USER_ID" => prompt("Timekeeper user ID")
+}
+unless options.values_at("CLIO_MATTER_ID", "CLIO_USER_ID").all? { |v| /\A[1-9]\d{0,18}\z/.match?(v) }
+  abort "Use positive numeric matter and user IDs. No settings changed."
+end
+Tempfile.create("clio", ".local") do |file|
+  file.chmod(0600)
+  file.write(JSON.pretty_generate(options))
+  file.close
+  File.rename(file.path, path)
+end
+puts "Saved private settings. Open http://127.0.0.1:3100/imports as Maya Patel and select Connect Clio."
+puts "Restart bin/dev to enable periodic sync. No request was sent."

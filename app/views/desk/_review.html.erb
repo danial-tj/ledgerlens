@@ -1,0 +1,99 @@
+<aside class="review" id="review" aria-label="Duplicate review">
+  <div class="panel-head">
+    <h2><%= icon(:duplicate, 17) %><%= @scanning ? "Similar entries" : "Duplicate review" %></h2>
+    <% if @reviews.size > 1 %>
+      <div class="pager">
+        <% position = @reviews.index(@review) %>
+        <%= link_to root_path(matter_id: @matter.id, similar: @scanning ? 1 : nil, review: @reviews[position-1][:id], anchor: "review"), aria: { label: "Previous pair" } do %><%= icon(:left, 16) %><% end %>
+        <%= position+1 %> of <%= @reviews.size %>
+        <%= link_to root_path(matter_id: @matter.id, similar: @scanning ? 1 : nil, review: @reviews[(position+1) % @reviews.size][:id], anchor: "review"), aria: { label: "Next pair" } do %><%= icon(:right, 16) %><% end %>
+      </div>
+    <% elsif @scanning %>
+      <%= link_to "Close scan", root_path(matter_id: @matter.id), class: "text-link" %>
+    <% else %>
+      <span class="chip <%= @review ? "flagged" : "included" %>"><%= @review ? "1 pending" : "Clear" %></span>
+    <% end %>
+  </div>
+  <% if @review %>
+    <% line = @pair.first %>
+    <% first = @pair.pluck(:started_at).min
+       last = @pair.pluck(:ended_at).max
+       span = Time.iso8601(last) - Time.iso8601(first) %>
+    <% if @scanning %>
+      <p class="match"><strong><%= line[:timekeeper] %></strong> logged entries <%= @review[:delay].zero? ? "with the same start time" : "#{elapsed(@review[:delay])} apart" %>. <%= @review[:gap].zero? ? "They have the same duration." : "Their durations differ by #{elapsed(@review[:gap])}." %> After expanding abbreviations, <%= @review[:coverage] %>% of the shorter note’s terms appear in both.</p>
+      <div class="advisory">
+        <strong>Model score <%= format("%.3f", @review[:score]) %> · Threshold <%= DuplicateSuggestions::RULE["threshold"] %></strong>
+        <span>Trained on synthetic data. Suggestions leave both charges included and never block invoicing.</span>
+        <%= link_to "Model lab", lab_path(matter_id: @matter.id), class: "text-link" %>
+        <% if @reviews.size > 1 %><%= link_to "Close scan", root_path(matter_id: @matter.id), class: "text-link" %><% end %>
+      </div>
+      <%= render "score_parts", parts: @review.fetch(:contributions) %>
+    <% else %>
+      <p class="match"><strong><%= line[:timekeeper] %></strong> recorded two entries with identical start and end times.</p>
+    <% end %>
+    <figure class="overlap">
+      <figcaption><time data-local-date="<%= first %>"><%= first[0,10] %></time><strong><%= elapsed(@review[:shared] || line[:duration_seconds]) %> overlap</strong></figcaption>
+      <div class="time-grid">
+        <% @pair.each do |row| %>
+          <div class="track-row" data-track="<%= row[:id] %>">
+            <span><%= row[:sample_key] || "##{row[:id]}" %></span><i style="margin-left:<%= 100 * (Time.iso8601(row[:started_at]) - Time.iso8601(first)) / span %>%;width:<%= 100 * row[:duration_seconds] / span %>%"></i>
+          </div>
+        <% end %>
+        <div class="ruler" data-start="<%= first %>" data-end="<%= last %>"></div>
+      </div>
+    </figure>
+    <form id="decision" data-review="<%= @review[:id] %>" <% if @scanning %>data-suggestion="<%= @review[:entry_ids].to_json %>"<% end %>>
+      <fieldset>
+        <legend><%= @actor.reviewer? ? "Select an entry to exclude" : "Matching entries" %></legend>
+        <div class="pair">
+          <% @pair.each_with_index do |row, index| %>
+            <label class="choice">
+              <input type="radio" name="target" value="<%= row[:id] %>" data-label="<%= row[:label] %>" data-amount="<%= money(row[:without_cents]) %>" <%= "checked" if index == 1 %> <%= "disabled" unless @actor.reviewer? %>>
+              <strong><%= row[:label] %></strong>
+              <span class="note"><%= row[:note] %></span>
+              <span><%= interval(row) %></span>
+              <b><%= money(row[:amount_cents]) %></b>
+            </label>
+          <% end %>
+        </div>
+      </fieldset>
+      <% if @actor.reviewer? %>
+        <label class="field">Decision reason
+          <textarea name="reason" rows="2" placeholder="Add a note for the audit trail" required maxlength="500"></textarea>
+        </label>
+        <div class="preview">Total if excluded <span><s><%= money(@draft[:total_cents]) %></s><%= icon(:arrow, 15) %><strong id="preview"><%= money(@pair.last[:without_cents]) %></strong></span></div>
+        <div class="decision-buttons">
+          <button class="btn" value="keep_both">Keep both</button>
+          <button class="btn primary" value="exclude">Exclude selected entry</button>
+        </div>
+      <% else %>
+        <p class="role-note">Only a reviewer can change the draft total.</p>
+        <button type="button" class="btn primary wide" data-switch="<%= @actor.workspace.slug %>-reviewer">Switch to reviewer<%= icon(:arrow, 17) %></button>
+      <% end %>
+    </form>
+  <% else %>
+    <div class="blank resolved">
+      <span class="shield"><%= icon(:shield, 27) %></span>
+      <% if @scanning %>
+        <h3>No more suggestions</h3>
+        <p>We checked unbilled entries from each timekeeper within a 30-minute window. A scan can miss duplicates.</p>
+      <% else %>
+        <h3>No pending reviews</h3>
+        <p>Entries from the same timekeeper with matching start and end times will appear here.</p>
+        <% if @can_scan %>
+          <%= link_to "Find similar entries", root_path(matter_id: @matter.id, similar: 1, anchor: "review"), class: "btn scan-link" %>
+          <small>Optional check with a model trained on synthetic data</small>
+        <% end %>
+      <% end %>
+      <% if (event = @draft[:audit_events].find { |e| e[:review_id] }) %>
+        <div class="receipt">
+          <small>Last decision</small>
+          <strong><%= audit_title(event) %> · <%= event[:actor] %></strong>
+          <p><%= event[:reason] %></p>
+          <span><%= money(event[:before_cents]) %><%= icon(:arrow, 16) %><%= money(event[:after_cents]) %></span>
+          <%= link_to invoices_path(matter_id: @matter.id), class: "text-link" do %>Go to invoices <%= icon(:arrow, 15) %><% end %>
+        </div>
+      <% end %>
+    </div>
+  <% end %>
+</aside>

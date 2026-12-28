@@ -1,0 +1,32 @@
+#!/usr/bin/env bash
+# Launch the local development client without changing the Mac's selected toolchain.
+set -euo pipefail
+cd "$(dirname "$0")/.."
+if [[ -d /Applications/Xcode.app/Contents/Developer && -z "${DEVELOPER_DIR:-}" ]]; then
+  export DEVELOPER_DIR=/Applications/Xcode.app/Contents/Developer
+fi
+if ! xcrun --find simctl >/dev/null 2>&1; then
+  echo "Install and open Xcode, then select iOS in its components." >&2
+  echo "https://apps.apple.com/app/xcode/id497799835" >&2
+  exit 1
+fi
+if ! xcrun simctl list runtimes available | grep -E '^iOS ' >/dev/null; then
+  echo "Download an iOS Simulator runtime from Xcode Settings → Components." >&2
+  exit 1
+fi
+if [[ -f .local/env.sh ]]; then
+  original_home="$HOME"
+  source .local/env.sh
+  export HOME="$original_home"
+fi
+if ! curl -fsS --max-time 5 http://127.0.0.1:3100/up >/dev/null; then
+  echo "Start the Rails server with bin/dev on port 3100." >&2
+  exit 1
+fi
+if [[ "${1:-}" == "--check" ]]; then
+  echo "Simulator runtime and local Rails server are available."
+  exit 0
+fi
+cd mobile
+if [[ ! -x node_modules/.bin/expo ]]; then npm ci; fi
+exec npm start -- --ios --localhost

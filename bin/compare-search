@@ -1,0 +1,9 @@
+#!/usr/bin/env bash
+set -euo pipefail
+cd "$(dirname "$0")/.."
+export BENCH_PASSWORD
+BENCH_PASSWORD=$(openssl rand -hex 24)
+compose=(docker compose -f compose.yaml -f compose.search.yaml --profile benchmark)
+trap '"${compose[@]}" stop searchbench >/dev/null' EXIT
+"${compose[@]}" up -d --wait searchbench app
+"${compose[@]}" exec -T -e RAILS_ENV=test -e BENCH_PASSWORD app bin/rails runner script/compare_search.rb

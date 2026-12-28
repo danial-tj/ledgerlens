@@ -1,0 +1,17 @@
+{
+  "expo": {
+    "name": "LedgerLens",
+    "slug": "ledgerlens-capture",
+    "version": "0.1.0",
+    "orientation": "portrait",
+    "userInterfaceStyle": "light",
+    "icon": "./assets/icon.png",
+    "android": {
+      "adaptiveIcon": {
+        "foregroundImage": "./assets/foreground.png",
+        "backgroundColor": "#006fcf"
+      }
+    },
+    "plugins": ["expo-sqlite", "expo-secure-store"]
+  }
+}

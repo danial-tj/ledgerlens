@@ -1,0 +1,59 @@
+<% content_for :title, "Invoices" %>
+<%= render "heading" %>
+<% if flash[:alert] || flash[:notice] %>
+  <p class="notice" role="status"><%= flash[:alert] || flash[:notice] %></p>
+  <% if flash[:submitted_memo] %><p class="reason">Your unsaved memo was “<%= flash[:submitted_memo] %>”. The latest saved memo is shown below.</p><% end %>
+<% end %>
+<section class="panel inset">
+  <h2>Available for invoicing</h2>
+  <p class="muted">These entries are included in the draft and have yet to be invoiced.</p>
+  <% if @available.any? %>
+    <%= form_with url: invoices_path(matter_id: @matter.id) do %>
+      <% @available.each do |entry| %>
+        <%= hidden_field_tag "entry_ids[]", entry.id, id: nil %>
+        <div class="invoice-line"><span><strong><%= entry.label %></strong> · <%= entry.note %><small><time data-at="<%= entry.started_at.iso8601 %>"></time> · <%= elapsed(entry.duration_seconds) %></small></span><strong><%= money(entry.amount_cents) %></strong></div>
+      <% end %>
+      <div class="invoice-line">
+        <h2>CAD <%= money(@available.sum(&:amount_cents)) %></h2>
+        <% if @blocked %>
+          <%= link_to "Resolve pending reviews first", root_path(matter_id: @matter.id), class: "text-link" %>
+        <% elsif @actor.reviewer? %>
+          <button class="btn primary">Create invoice draft</button>
+        <% else %>
+          <button type="button" class="btn" data-switch="<%= @actor.workspace.slug %>-reviewer">Switch to reviewer</button>
+        <% end %>
+      </div>
+    <% end %>
+  <% else %><p>No entries are available for a new invoice.</p><% end %>
+</section>
+<% @invoices.each do |invoice| %>
+  <section class="panel inset">
+    <div class="invoice-line">
+      <h2>Draft #<%= invoice.id %> · v<%= invoice.lock_version + 1 %></h2>
+      <h2><%= money(invoice.snapshot["total_cents"]) %> CAD</h2>
+    </div>
+    <% invoice.snapshot["lines"].each do |line| %>
+      <p class="muted"><%= line["label"] %> · <%= line["note"] %> · <%= elapsed(line["duration_seconds"]) %> · <%= money(line["amount_cents"]) %></p>
+    <% end %>
+    <% if @actor.reviewer? %>
+      <%= form_with url: invoice_path(invoice, matter_id: @matter.id), method: :patch, class: "memo" do %>
+        <%= hidden_field_tag :version, invoice.lock_version, id: nil %>
+        <label class="field">Reviewer memo<input name="memo" maxlength="240" value="<%= invoice.memo %>"></label>
+        <button class="btn">Save memo</button>
+      <% end %>
+    <% else %><p><%= invoice.memo %></p><% end %>
+    <% @exports.select { |export| export.invoice_id == invoice.id }.each do |export| %>
+      <div class="invoice-line">
+        <span>Version <%= export.version %> · <%= export.completed_at ? "Ready" : "Preparing PDF" %></span>
+        <% if export.completed_at %>
+          <%= link_to "Download PDF", download_invoice_path(invoice, matter_id: @matter.id, version: export.version), class: "text-link" %>
+        <% else %>
+          <div class="actions">
+            <%= link_to "Refresh", invoices_path(matter_id: @matter.id), class: "text-link" %>
+            <%= button_to "Retry export", retry_export_invoice_path(invoice, matter_id: @matter.id), class: "btn" if @actor.reviewer? %>
+          </div>
+        <% end %>
+      </div>
+    <% end %>
+  </section>
+<% end %>

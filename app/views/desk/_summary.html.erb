@@ -1,0 +1,17 @@
+<section class="summary" aria-label="Draft summary">
+  <div class="metric total">
+    <span>Draft total <% if @draft[:provisional] %><small class="provisional">Provisional</small><% end %></span>
+    <strong data-total="<%= @draft[:total_cents] %>"><%= money(@draft[:total_cents]) %><small>CAD</small></strong>
+  </div>
+  <div class="metric">
+    <span>Billable time</span>
+    <strong><%= elapsed(@draft[:billable_seconds]) %></strong>
+  </div>
+  <div class="metric exposure">
+    <span>Under review</span>
+    <strong><%= money(@draft[:under_review_cents]) %></strong>
+  </div>
+</section>
+<% if @reviews.any? %>
+  <a class="mobile-review" href="#review"><%= icon(:duplicate, 16) %>Review <%= pluralize(@reviews.length, @scanning ? "suggestion" : "possible duplicate") %><%= icon(:arrow, 16) %></a>
+<% end %>

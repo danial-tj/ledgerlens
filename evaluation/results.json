@@ -1,0 +1,89 @@
+{
+  "synthetic": true,
+  "seed": 4217,
+  "window_minutes": 15,
+  "threshold": 0.73,
+  "validation_budget": 0.5,
+  "model": {
+    "weights": {
+      "duration_gap": -0.23981407312122574,
+      "overlap": 5.106949175085573,
+      "note_similarity": 4.215005308857738,
+      "start_gap": -0.15221457022461285
+    },
+    "intercept": -3.5623941836225246
+  },
+  "splits": {
+    "train": {
+      "matters": 96,
+      "entries": 5845,
+      "retries_removed": 439,
+      "positive_pairs": 606,
+      "candidate_positive": 553,
+      "candidate_negative": 919,
+      "missed_by_window": 53
+    },
+    "validation": {
+      "matters": 32,
+      "entries": 1886,
+      "retries_removed": 124,
+      "positive_pairs": 171,
+      "candidate_positive": 168,
+      "candidate_negative": 312,
+      "missed_by_window": 3
+    },
+    "test": {
+      "matters": 32,
+      "entries": 1909,
+      "retries_removed": 143,
+      "positive_pairs": 183,
+      "candidate_positive": 169,
+      "candidate_negative": 289,
+      "missed_by_window": 14
+    }
+  },
+  "exact": {
+    "true_positives": 87,
+    "false_positives": 7,
+    "missed": 96,
+    "precision": 0.925531914893617,
+    "recall": 0.47540983606557374,
+    "false_per_100": 0.3666841278156103
+  },
+  "logistic": {
+    "true_positives": 140,
+    "false_positives": 12,
+    "missed": 43,
+    "precision": 0.9210526315789473,
+    "recall": 0.7650273224043715,
+    "false_per_100": 0.6286013619696176
+  },
+  "misses": [
+    {
+      "a": {
+        "time": "09:00",
+        "minutes": 10,
+        "note": "Client call"
+      },
+      "b": {
+        "time": "09:05",
+        "minutes": 11,
+        "note": "Client call follow up"
+      },
+      "why": "Below the model threshold"
+    },
+    {
+      "a": {
+        "time": "15:40",
+        "minutes": 15,
+        "note": "Client call"
+      },
+      "b": {
+        "time": "15:20",
+        "minutes": 15,
+        "note": "Client call follow up"
+      },
+      "why": "Outside the candidate window"
+    }
+  ]
+}

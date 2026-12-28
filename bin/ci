@@ -1,0 +1,46 @@
+#!/usr/bin/env bash
+set -euo pipefail
+cd "$(dirname "$0")/.."
+
+case "${1:-}" in
+  ledger)
+    # Always start a fresh, isolated stack. Never reuse the developer's volumes.
+    export COMPOSE_PROJECT_NAME="llci-$$-$RANDOM"
+    export APP_PORT="${CI_LEDGER_PORT:-33104}"
+    teardown() { docker compose --profile smoke down -v --remove-orphans; }
+    trap teardown EXIT
+    docker compose up --build -d --wait --wait-timeout 180
+    docker compose exec -T app bin/rails zeitwerk:check
+    docker compose exec -T app bin/rails test
+    docker compose exec -T app bin/check-worker
+    docker compose --profile smoke run --build --rm smoke bin/smoke --confirm-feedback
+    docker compose exec -T app bin/rails mobile:pair | node mobile/test/live.mjs "$APP_PORT"
+    ;;
+  model)
+    python3 -m unittest discover -s evaluation
+    python3 test/system/clio_setup.py
+    ;;
+  mobile)
+    cd mobile
+    export CI=1 EXPO_NO_TELEMETRY=1 EXPO_OFFLINE=1
+    npm test
+    npm run typecheck
+    npm run check:bundle
+    ;;
+  package)
+    # Accept both a standalone checkout and an app under a parent workspace.
+    git diff --quiet HEAD -- . || { echo "Commit tracked changes before packaging." >&2; exit 1; }
+    mkdir -p tmp/delivery
+    git archive --format=zip --prefix=LedgerLens/ --output=tmp/delivery/LedgerLens.zip HEAD -- .
+    cd tmp/delivery
+    unzip -tq LedgerLens.zip
+    if unzip -Z1 LedgerLens.zip | grep -E '(^|/)(\.env|\.local|output|tmp|node_modules|credentials|master\.key|LedgerLens_Codex\.md)(/|$)'; then
+      echo "Unexpected local file in source archive." >&2; exit 1
+    fi
+    shasum -a 256 LedgerLens.zip > SHA256SUMS
+    ;;
+  *)
+    echo "Usage: bin/ci {ledger|model|mobile|package}" >&2
+    exit 2
+    ;;
+esac

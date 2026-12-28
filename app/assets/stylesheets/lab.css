@@ -1,0 +1,74 @@
+.lab-grid { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 0; border-block: 1px solid var(--line); --space: clamp(23px, 3vw, 46px) }
+.lab-grid .panel { border: none; padding: 28px 0 34px; margin-top: 0 }
+.lab-grid .experiment { padding-right: var(--space); border-right: 1px solid var(--line) }
+.lab-grid .results { padding-left: var(--space) }
+.lab-grid h2, .methodology h2 { font-size: 17px }
+.lab-grid p, .methodology p { line-height: 1.6 }
+.lab-grid .muted, .methodology .muted { color: var(--secondary) }
+.sample-track { padding: 19px 20px 24px; background: var(--surface); border: 1px solid var(--line); border-radius: 9px; margin-block: 24px; font-size: 12.5px; color: var(--secondary) }
+.sample-row, .sliders, .prediction, .key, .result-bar, .finding, .misses, .methodology summary { display: flex; align-items: center; gap: 12px }
+.sample-row strong { color: var(--ink); margin-right: auto; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-size: 13px }
+.sample-row>span { color: var(--secondary); background: white; border: 1px solid var(--keyline); display: grid; place-items: center; min-width: 25px; height: 26px; border-radius: 5px; font-weight: 540 }
+.sample-row output { white-space: nowrap }
+.track, .result-bar span { height: 10px; background: #eaf0f7; border-radius: 3px; position: relative; overflow: hidden }
+.track { margin-top: 11px; background: #e1e9f3 }
+.track+.sample-row { margin-top: 20px }
+.track i, .result-bar i { position: absolute; width: 25%; background: #7689a4; inset: 0 auto 0 0; border-radius: 3px }
+.track i { width: 20% }
+#moving-line, .key span+span::before, .model i { background: var(--accent) }
+.try-example { display: flex; align-items: center; gap: 14px; margin-top: 22px; line-height: 1.5 }
+.stats td:nth-child(4), .stats th:nth-child(4) { color: var(--link); font-weight: 590 }
+@media(max-width: 1090px) { .try-example { flex-direction: column; align-items: start } }
+.sliders, .prediction, .misses { gap: 26px }
+.sliders label, .prediction div, .misses div { flex: 1; font-weight: 540; font-size: 13px }
+.sliders input { display: block; width: 100%; margin: 12px 0 0; accent-color: var(--accent) }
+.sliders output { float: right; color: var(--accent) }
+.prediction { margin-top: 24px; padding-top: 20px; border-top: 1px solid var(--line) }
+.prediction strong { display: block; font-size: 19px; color: var(--link); margin-top: 5px; letter-spacing: -.035em }
+.prediction div:first-child strong { color: var(--ink) }
+.panel #evidence { font-size: 13px; margin: 16px 0 8px }
+.key { font-size: 12px; gap: 20px; margin: 24px 0 }
+.key span::before { content:""; width: 10px; height: 10px; margin-right: 7px; display: inline-block; border-radius: 2px; background: #7689a4 }
+.results h3 { font: 550 13px Inter, sans-serif; letter-spacing: -.01em; margin: 18px 0 9px }
+.result-bar { margin: 4px 0; font-size: 12.5px }
+.result-bar span { flex: 1 }
+.result-bar strong { min-width: 48px; text-align: right; font-weight: 520 }
+.stats, .result-bar, .sample-row { font-variant-numeric: tabular-nums }
+.stats { width: 100%; border-collapse: collapse; margin: 22px 0; font-size: 13px; text-align: right }
+.stats td, .stats th { padding: 9px 0; border-bottom: 1px solid var(--line) }
+.stats th { font-weight: 510; color: var(--muted); font-size: 12px }
+.stats td:first-child, .stats th:first-child { text-align: left }
+.finding { align-items: start; color: var(--link); gap: 10px }
+.finding p { margin: 0; font-size: 13px }
+.methodology { border: 0 }
+.misses { margin: 18px 0; align-items: stretch }
+.misses div { background: var(--surface); border-radius: 8px; padding: 16px }
+.misses p { font-weight: 430; margin-top: 6px; color: var(--secondary) }
+.methodology summary { color: var(--link); font-size: 13px; font-weight: 550; gap: 6px }
+.methodology details p { margin-top: 14px; font-size: 13px }
+@media (max-width: 930px) {
+  .lab-grid { grid-template-columns: 1fr }
+  .lab-grid .experiment { padding-right: 0; border-right: 0; border-bottom: 1px solid var(--line) }
+  .lab-grid .results { padding-left: 0 }
+}
+@media (max-width: 600px) {
+  .sample-track { padding: 16px 12px }
+  .sample-row { gap: 8px; font-size: 12px }
+  .misses { display: grid; gap: 12px }
+  .prediction strong { font-size: 16px }
+  .sliders, .prediction { gap: 14px }
+  .sliders label, .key, .stats { font-size: 12px }
+}
+
+.feedback-summary { padding-block: 25px; border-bottom: 1px solid var(--line); display: flex; align-items: center; justify-content: space-between; gap: 24px }
+.feedback-summary h2 { font-size: 17px }
+.feedback-summary p, .feedback-summary small { display: block; font-size: 13px; line-height: 1.55; color: var(--secondary); margin-top: 7px; max-width: 64ch }
+.feedback-summary .text-link { margin-top: 12px; display: inline-block }
+.feedback-summary dl { margin: 0; display: flex; justify-content: space-between; gap: clamp(16px, 3vw, 47px); font-size: 12px; color: var(--secondary) }
+.feedback-summary dt { white-space: nowrap }
+.feedback-summary dd { margin: 6px 0 0; color: var(--navy); font-size: 23px; font-weight: 540; font-variant-numeric: tabular-nums }
+@media(max-width: 990px) {
+  .feedback-summary { align-items: start; flex-direction: column }
+  .feedback-summary dl { width: min(100%, 390px); gap: 8px }
+  .feedback-summary dt { white-space: normal }
+}

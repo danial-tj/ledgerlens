@@ -1,0 +1,224 @@
+{
+  "synthetic": true,
+  "version": 2,
+  "features": "extended",
+  "terms": {
+    "agmt": "agreement",
+    "prep": "prepare",
+    "appt": "appointment",
+    "mtg": "meeting",
+    "docs": "documents",
+    "oc": "opposing counsel",
+    "w": "",
+    "with": "",
+    "to": "",
+    "for": "",
+    "the": ""
+  },
+  "selection_cap": 0.4,
+  "budget": 0.5,
+  "threshold": 0.75,
+  "window_minutes": 30,
+  "model": {
+    "weights": {
+      "duration_gap": -0.1200531691730408,
+      "overlap": 3.478291366829365,
+      "note_similarity": -5.877952523449346,
+      "start_gap": -0.03203903087069401,
+      "containment": 10.480145474865344,
+      "adjacent": -3.2592521459034245,
+      "relative_duration_gap": -4.107149518082409
+    },
+    "intercept": -4.229897573148496
+  },
+  "candidates": [
+    {
+      "features": "original",
+      "window_minutes": 15,
+      "threshold": 0.83,
+      "metrics": {
+        "true_positives": 679,
+        "false_positives": 25,
+        "missed": 257,
+        "precision": 0.9644886363636364,
+        "recall": 0.7254273504273504,
+        "false_per_100": 0.2612603197826314
+      },
+      "exact": {
+        "true_positives": 420,
+        "false_positives": 50,
+        "missed": 516,
+        "precision": 0.8936170212765957,
+        "recall": 0.44871794871794873,
+        "false_per_100": 0.5225206395652628
+      },
+      "assisted": {
+        "true_positives": 679,
+        "false_positives": 62,
+        "missed": 257,
+        "precision": 0.9163292847503374,
+        "recall": 0.7254273504273504,
+        "false_per_100": 0.6479255930609259
+      },
+      "train": {
+        "matters": 96,
+        "entries": 5845,
+        "retries_removed": 439,
+        "positive_pairs": 606,
+        "candidate_positive": 553,
+        "candidate_negative": 919,
+        "missed_by_window": 53
+      },
+      "validation": {
+        "matters": 160,
+        "entries": 9569,
+        "retries_removed": 694,
+        "positive_pairs": 936,
+        "candidate_positive": 879,
+        "candidate_negative": 1525,
+        "missed_by_window": 57
+      }
+    },
+    {
+      "features": "extended",
+      "window_minutes": 15,
+      "threshold": 0.49,
+      "metrics": {
+        "true_positives": 845,
+        "false_positives": 38,
+        "missed": 91,
+        "precision": 0.956964892412231,
+        "recall": 0.9027777777777778,
+        "false_per_100": 0.39711568606959974
+      },
+      "exact": {
+        "true_positives": 420,
+        "false_positives": 50,
+        "missed": 516,
+        "precision": 0.8936170212765957,
+        "recall": 0.44871794871794873,
+        "false_per_100": 0.5225206395652628
+      },
+      "assisted": {
+        "true_positives": 845,
+        "false_positives": 75,
+        "missed": 91,
+        "precision": 0.9184782608695652,
+        "recall": 0.9027777777777778,
+        "false_per_100": 0.7837809593478943
+      },
+      "train": {
+        "matters": 96,
+        "entries": 5845,
+        "retries_removed": 439,
+        "positive_pairs": 606,
+        "candidate_positive": 553,
+        "candidate_negative": 919,
+        "missed_by_window": 53
+      },
+      "validation": {
+        "matters": 160,
+        "entries": 9569,
+        "retries_removed": 694,
+        "positive_pairs": 936,
+        "candidate_positive": 879,
+        "candidate_negative": 1525,
+        "missed_by_window": 57
+      }
+    },
+    {
+      "features": "original",
+      "window_minutes": 30,
+      "threshold": 0.83,
+      "metrics": {
+        "true_positives": 664,
+        "false_positives": 26,
+        "missed": 272,
+        "precision": 0.9623188405797102,
+        "recall": 0.7094017094017094,
+        "false_per_100": 0.2717107325739367
+      },
+      "exact": {
+        "true_positives": 420,
+        "false_positives": 50,
+        "missed": 516,
+        "precision": 0.8936170212765957,
+        "recall": 0.44871794871794873,
+        "false_per_100": 0.5225206395652628
+      },
+      "assisted": {
+        "true_positives": 664,
+        "false_positives": 63,
+        "missed": 272,
+        "precision": 0.9133425034387895,
+        "recall": 0.7094017094017094,
+        "false_per_100": 0.6583760058522312
+      },
+      "train": {
+        "matters": 96,
+        "entries": 5845,
+        "retries_removed": 439,
+        "positive_pairs": 606,
+        "candidate_positive": 606,
+        "candidate_negative": 1540,
+        "missed_by_window": 0
+      },
+      "validation": {
+        "matters": 160,
+        "entries": 9569,
+        "retries_removed": 694,
+        "positive_pairs": 936,
+        "candidate_positive": 936,
+        "candidate_negative": 2484,
+        "missed_by_window": 0
+      }
+    },
+    {
+      "features": "extended",
+      "window_minutes": 30,
+      "threshold": 0.75,
+      "metrics": {
+        "true_positives": 846,
+        "false_positives": 38,
+        "missed": 90,
+        "precision": 0.9570135746606335,
+        "recall": 0.9038461538461539,
+        "false_per_100": 0.39711568606959974
+      },
+      "exact": {
+        "true_positives": 420,
+        "false_positives": 50,
+        "missed": 516,
+        "precision": 0.8936170212765957,
+        "recall": 0.44871794871794873,
+        "false_per_100": 0.5225206395652628
+      },
+      "assisted": {
+        "true_positives": 846,
+        "false_positives": 75,
+        "missed": 90,
+        "precision": 0.9185667752442996,
+        "recall": 0.9038461538461539,
+        "false_per_100": 0.7837809593478943
+      },
+      "train": {
+        "matters": 96,
+        "entries": 5845,
+        "retries_removed": 439,
+        "positive_pairs": 606,
+        "candidate_positive": 606,
+        "candidate_negative": 1540,
+        "missed_by_window": 0
+      },
+      "validation": {
+        "matters": 160,
+        "entries": 9569,
+        "retries_removed": 694,
+        "positive_pairs": 936,
+        "candidate_positive": 936,
+        "candidate_negative": 2484,
+        "missed_by_window": 0
+      }
+    }
+  ]
+}

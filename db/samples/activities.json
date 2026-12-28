@@ -1,0 +1,5 @@
+[
+  {"activity":"sample-701","matter":"case-41","staff":"person-7","note":"Prepare filing","start":"2027-01-06T17:00:00Z","end":"2027-01-06T17:30:00Z"},
+  {"activity":"sample-702","matter":"case-41","staff":"person-7","note":"Filing preparation","start":"2027-01-06T17:00:00Z","end":"2027-01-06T17:30:00Z"},
+  {"activity":"sample-703","matter":"case-41","staff":"person-7","note":"Review exhibits","date":"2027-01-07","duration_minutes":20}
+]

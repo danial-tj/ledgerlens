@@ -1,0 +1,8 @@
+<% content_for :title, "Audit trail" %>
+<%= render "heading" %>
+<section class="panel activity full-audit">
+  <div class="panel-head"><h2>Audit trail <span class="count"><%= @draft[:audit_events].size %></span></h2>
+    <span class="muted">Newest first · <span data-zone>UTC</span></span>
+  </div>
+  <%= render "events", events: @draft[:audit_events], compact: false %>
+</section>

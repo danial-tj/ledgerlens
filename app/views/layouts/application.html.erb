@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <title><%= content_for(:title) || "Review desk" %> · LedgerLens</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#f5f8fc">
+    <%= csrf_meta_tags %>
+    <%= csp_meta_tag %>
+    <%= favicon_link_tag "mark.svg", type: "image/svg+xml" %>
+    <%= preload_link_tag "inter.woff2", as: "font", type: "font/woff2", crossorigin: "anonymous" %>
+    <%= preload_link_tag "newsreader.woff2", as: "font", type: "font/woff2", crossorigin: "anonymous" %>
+    <%= stylesheet_link_tag "application" %>
+    <%= stylesheet_link_tag "lab" if action_name == "lab" %>
+    <%= stylesheet_link_tag "history" if action_name == "history" %>
+    <%= javascript_include_tag "desk", "workspace", defer: true %>
+  </head>
+  <body data-matter="<%= @matter.id %>" data-actor="<%= @actor.demo_key %>" data-page="<%= action_name %>">
+    <%= render "layouts/icons" %>
+    <a href="#main" class="skip">Skip to content</a>
+    <% links = [["show", "Review desk", :desk, root_path(matter_id: @matter.id)],
+                ["history", "Billing history", :entries, history_path],
+                ["invoices", "Invoices", :invoices, invoices_path(matter_id: @matter.id)],
+                ["audit", "Audit trail", :history, audit_path(matter_id: @matter.id)],
+                ["imports", "Imports", :imports, imports_path(matter_id: @matter.id)],
+                ["lab", "Model lab", :lab, lab_path(matter_id: @matter.id)]] %>
+    <aside class="rail" id="rail" aria-label="Workspace navigation">
+      <div class="brand-row">
+        <%= link_to root_path, class: "brand" do %>
+          <%= image_tag "mark.svg", size: "30", alt: "" %><span>LedgerLens</span>
+        <% end %>
+        <button class="icon-button drawer-close" aria-label="Close navigation"><%= icon(:close) %></button>
+      </div>
+      <button class="quick-search" data-open="finder"><%= icon(:search, 16) %>Search<kbd data-mod>⌘ K</kbd></button>
+      <nav aria-label="Main navigation">
+        <h2 class="rail-caption">Workspace</h2>
+        <% links.each do |page, title, glyph, path| %>
+          <%= link_to path, class: "rail-link", aria: { current: ("page" if action_name == page) } do %>
+            <%= icon(glyph, 17) %><%= title %>
+            <% if page == "show" && @reviews.present? && !@scanning %><span class="nav-count" aria-hidden="true"><%= @reviews.size %></span><% end %>
+          <% end %>
+        <% end %>
+      </nav>
+      <nav class="matter-list" aria-label="Matters">
+        <h2 class="rail-caption">Matters</h2>
+        <% @matters.each do |item| %>
+          <%= link_to root_path(matter_id: item.id), title: item.name, class: "rail-link #{'current-matter' if @matter == item}" do %>
+            <%= icon(@matter == item ? :active_folder : :folder, 17) %><span><%= item.client %></span>
+          <% end %>
+        <% end %>
+      </nav>
+      <div class="rail-bottom">
+        <button class="rail-link" data-open="shortcuts"><%= icon(:keyboard, 17) %>Keyboard shortcuts</button>
+      </div>
+    </aside>
+    <div class="scrim" hidden></div>
+    <div class="shell">
+      <header class="bar">
+        <button class="icon-button" id="nav-toggle" aria-expanded="true" aria-controls="rail" aria-label="Toggle navigation">
+          <%= icon(:collapse, 18) %>
+        </button>
+        <span class="bar-rule"></span>
+        <div class="path">
+          <%= image_tag "mark.svg", size: "22", alt: "LedgerLens", class: "compact-logo" %>
+          <span><%= @actor.workspace.name %></span><%= icon(:right, 13) %>
+          <strong><%= content_for(:title) || "Review desk" %></strong>
+        </div>
+        <div class="bar-actions">
+          <% if @samples %><button class="demo-link" data-open="demo"><%= icon(:play, 16) %>Run demo</button><i class="bar-rule"></i><% end %>
+          <details class="profile menu">
+            <summary aria-label="Switch demo identity">
+              <span class="avatar"><%= initials(@actor) %></span>
+              <span class="actor"><strong><%= @actor.name %></strong><small><%= @actor.role.capitalize %></small></span>
+              <%= icon(:down, 15) %>
+            </summary>
+            <div class="popover right">
+              <p class="menu-title">Switch demo identity</p>
+              <% @identities.each do |person| %>
+                <%= button_to demo_identity_path, params: { identity: person.demo_key }, class: "item" do %>
+                  <span><strong><%= person.name %></strong><small><%= person.role.capitalize %> · <%= person.workspace.name %></small></span>
+                  <%= icon(:check) if @actor == person %>
+                <% end %>
+              <% end %>
+            </div>
+          </details>
+        </div>
+      </header>
+      <main id="main" tabindex="-1" class="<%= action_name == 'show' ? 'desk' : 'document' %>"><%= yield %></main>
+    </div>
+    <dialog id="finder" aria-label="Search workspace">
+      <div class="finder-input"><%= icon(:search, 19) %><input id="query" aria-label="Search matters and pages" placeholder="Find a matter or page…" type="search" autocomplete="off" autofocus><kbd>Esc</kbd></div>
+      <div class="results-list">
+        <% @matters.each do |matter| %>
+          <%= link_to root_path(matter_id: matter.id), class: "item" do %>
+            <%= icon(:folder, 17) %><span><strong><%= matter.client %></strong><small><%= matter.name %> · <%= matter.reference %></small></span>
+          <% end %>
+        <% end %>
+        <% links.each do |_, title, glyph, path| %>
+          <%= link_to path, class: "item" do %><%= icon(glyph, 17) %><%= title %><% end %>
+        <% end %>
+        <p hidden>No matching matters or pages.</p>
+        <a id="search-notes" href="<%= history_path %>" class="item" hidden><%= icon(:search, 17) %>Search billing notes</a>
+      </div>
+    </dialog>
+    <dialog id="shortcuts" aria-labelledby="shortcut-title">
+      <button class="icon-button close" aria-label="Close" data-close><%= icon(:close) %></button>
+      <h2 id="shortcut-title">Keyboard shortcuts</h2>
+      <dl>
+        <dt>Search matters and pages</dt><dd><kbd data-mod>⌘ K</kbd></dd>
+        <dt>Toggle navigation</dt><dd><kbd data-mod>⌘ B</kbd></dd>
+        <dt>Open shortcuts</dt><dd><kbd>?</kbd></dd>
+        <dt>Dismiss a menu or dialog</dt><dd><kbd>Esc</kbd></dd>
+      </dl>
+    </dialog>
+    <aside class="toast" role="status" aria-live="polite" hidden>
+      <span></span><button class="plain" aria-label="Dismiss"><%= icon(:close, 15) %></button>
+    </aside>
+  </body>
+</html>

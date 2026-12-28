@@ -1,0 +1,85 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1440" height="820" viewBox="0 0 1440 820" role="img" aria-labelledby="title desc">
+  <title id="title">LedgerLens system architecture</title>
+  <desc id="desc">iOS timers and browser reviewers use a shared Rails service. A MySQL transaction records the entry, any review and the audit event under a matter lock. Clio imports are read-only. A logistic regression model suggests pairs on request. Sidekiq exports frozen invoices to versioned PDFs.</desc>
+  <defs>
+    <marker id="head" markerWidth="7" markerHeight="7" refX="5.4" refY="3.5" orient="auto-start-reverse"><path d="M0 0 6 3.5 0 7Z" fill="#006fcf"/></marker>
+    <style>
+      text{font-family:Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", Arial, sans-serif;fill:#122944}
+      .title{font-family:Newsreader,Georgia,serif;font-size:45px;font-weight:500;fill:#00175a;letter-spacing:-1px}
+      .cap{font-size:16px;font-weight:600;fill:#0064bb;letter-spacing:1.8px}
+      .h{font-size:25px;font-weight:600;fill:#001c50;letter-spacing:-.5px}
+      .p{font-size:19px;fill:#435873}
+      .w{fill:#fff}.pale{fill:#d1e6ff}
+      .card{fill:white;stroke:#cadaeb;stroke-width:1.5}
+      .flow{fill:none;stroke:#006fcf;stroke-width:2.6;marker-end:url(#head)}
+      .both{marker-start:url(#head)}
+    </style>
+  </defs>
+  <rect width="1440" height="820" rx="16" fill="#f5f8fc"/>
+  <text class="title" x="52" y="77">From recorded time to a reviewed invoice</text>
+  <g transform="translate(1164 39)" fill="#006fcf">
+    <path d="M2 7 10 3v19c0 4.2 2.7 6.8 7 6.8h11l-3.5 6H15C6.9 34.8 2 30 2 22Z"/>
+    <path d="M13.5 5 21.5 1v15.5c0 1.9.9 2.8 2.9 2.8H35l-3.7 6.2h-12c-3.9 0-5.8-2.3-5.8-6.1Z"/>
+    <path d="M25 15.5V5h8.2c0 6.3-3.3 10.5-8.2 10.5Z"/>
+    <text class="title" style="font-size:33px" x="44" y="30">LedgerLens</text>
+  </g>
+  <path d="M52 112h1336" stroke="#cfdeee"/>
+  <text class="cap" x="52" y="159">INPUTS</text>
+  <text class="cap" x="515" y="159">APPLICATION</text>
+  <text class="cap" x="1022" y="159">STORAGE AND PROCESSING</text>
+  <rect class="card" x="52" y="184" width="376" height="172" rx="12"/>
+  <rect class="card" x="52" y="390" width="376" height="172" rx="12"/>
+  <rect class="card" x="52" y="596" width="376" height="172" rx="12"/>
+  <g transform="translate(78 230)">
+    <text class="h">iOS capture</text>
+    <text class="p" y="39">Expo stores a UUID at timer start.</text>
+    <text class="p" y="69">SQLite queues the original upload</text>
+    <text class="p" y="99">and persists retry deadlines.</text>
+    <text class="h" y="206">Browser review desk</text>
+    <text class="p" y="245">The reviewer compares intervals,</text>
+    <text class="p" y="275">previews the new total and gives</text>
+    <text class="p" y="305">a reason for each decision.</text>
+    <text class="h" y="412">Clio Manage · Canada</text>
+    <text class="p" y="451">OAuth grants read-only Activities</text>
+    <text class="p" y="481">access. A duration alone never</text>
+    <text class="p" y="511">creates a billable interval.</text>
+  </g>
+  <rect x="515" y="184" width="420" height="584" rx="12" fill="#001e54"/>
+  <g transform="translate(545 235)">
+    <text class="h w">Rails API and services</text>
+    <text class="p pale" y="40">Authenticate the actor and scope</text>
+    <text class="p pale" y="70">each request to one workspace.</text>
+    <path stroke="#42608b" d="M0 112h360M0 318h360"/>
+    <text class="h w" y="166">Matter transaction</text>
+    <text class="p pale" y="206">Lock the matter and check the ID.</text>
+    <text class="p pale" y="236">Save the entry, exact matches</text>
+    <text class="p pale" y="266">and audit event together.</text>
+    <text class="h w" y="375">Invoice snapshot</text>
+    <text class="p pale" y="415">After required reviews close, freeze</text>
+    <text class="p pale" y="445">the rates and lines. Reserve each</text>
+    <text class="p pale" y="475">entry once and persist the job.</text>
+  </g>
+  <rect class="card" x="1022" y="184" width="366" height="172" rx="12"/>
+  <rect class="card" x="1022" y="390" width="366" height="172" rx="12"/>
+  <rect class="card" x="1022" y="596" width="366" height="172" rx="12"/>
+  <g transform="translate(1048 230)">
+    <text class="h">MySQL</text>
+    <text class="p" y="39">Unique recording IDs protect</text>
+    <text class="p" y="69">retries. Each accepted decision</text>
+    <text class="p" y="99">preserves both totals.</text>
+    <text class="h" y="206">Optional similarity scan</text>
+    <text class="p" y="245">Rails scores pairs using frozen</text>
+    <text class="p" y="275">scikit-learn weights. Only a</text>
+    <text class="p" y="305">reviewer can exclude time.</text>
+    <text class="h" y="412">Redis and Sidekiq</text>
+    <text class="p" y="451">The worker writes a versioned</text>
+    <text class="p" y="481">PDF to MySQL. A retry reuses</text>
+    <text class="p" y="511">the stored document.</text>
+  </g>
+  <path class="flow both" d="M442 270h59"/>
+  <path class="flow both" d="M442 476h59"/>
+  <path class="flow" d="M442 682h59"/>
+  <path class="flow both" d="M949 270h59"/>
+  <path class="flow both" d="M949 476h59"/>
+  <path class="flow" d="M949 682h59"/>
+</svg>

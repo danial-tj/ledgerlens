@@ -1,0 +1,74 @@
+<section class="panel inset clio-import">
+  <div class="panel-head">
+    <h2>Clio Manage</h2>
+    <% if @connection && (@connection.last_error.present? || !@clio_ready) %>
+      <span class="chip">Check connection · <%= @connection.region %></span>
+    <% elsif @connection %>
+      <span class="chip included">Connected · <%= @connection.region %></span>
+    <% else %>
+      <span class="chip">No live connection</span>
+    <% end %>
+  </div>
+  <% if @connection&.synced_at %>
+    <div class="clio-summary">
+      <strong><%= clio_summary(@current_clio) %></strong>
+      <small>Last full import · <time data-at="<%= @connection.synced_at.iso8601 %>"></time></small>
+    </div>
+  <% end %>
+  <p class="muted">Clio entries are read-only. Without a confirmed start time, they stay outside the billing draft and duplicate review.</p>
+  <% if @connection&.last_error %><p role="alert" class="reason"><%= @connection.last_error %></p><% end %>
+  <% unless @connection %>
+    <div class="actions">
+      <%= button_to "Try Clio sample", clio_sample_path, class: "btn" %>
+      <% if @clio_ready %>
+        <%= button_to "Connect Clio", clio_authorize_path, class: "btn" %>
+      <% else %>
+        <%= link_to "Canadian trial ↗", "https://www.clio.com/en-ca/signup-select/?product=manage",
+              class: "text-link", target: "_blank", rel: "noopener noreferrer" %>
+      <% end %>
+    </div>
+  <% end %>
+  <% unless @clio_ready %>
+    <details class="clio-setup">
+      <summary class="text-link">Canadian developer setup <%= icon(:down, 15) %></summary>
+      <ol>
+        <li>Use a trial with fictional data. Create a Manage app in the <%= link_to "Canadian developer portal", "https://ca.developers.clio.com/", class: "text-link", target: "_blank", rel: "noopener noreferrer" %> with read access to Activities.</li>
+        <li>Set the redirect URI to <code>http://127.0.0.1:3100/clio/callback</code>.</li>
+        <li>Run <code>bin/configure-clio</code> from the project folder on the Mac. Reload this page and choose <strong>Connect Clio</strong>.</li>
+      </ol>
+    </details>
+  <% end %>
+  <% records = @connection ? @current_clio + @other_clio : @clio_records %>
+  <% records.each_with_index do |activity, index| %>
+    <% if @connection && index == @current_clio.size %>
+      <h3 class="clio-archive">Outside the latest import</h3>
+    <% end %>
+    <% row = activity.latest %>
+    <div class="invoice-line">
+      <div>
+        <strong><%= row["note"] %></strong>
+        <small><%= activity.source == Clio::Reconcile::EXAMPLE ? "Simulated Clio" : "Clio Manage" %> · #<%= activity.external_id %> · <%= activity.matter.client %> · <%= activity.timekeeper.name %></small>
+        <% if activity.missing_since %><p class="reason">Absent from the latest import. Original retained.</p><% end %>
+        <% if activity.changed_at_source? %>
+          <details><summary class="text-link">Source changed · See original</summary>
+            <p class="reason"><%= activity.original["note"] %> · <%= activity.original["date"] %> · <%= activity.original["seconds"].nil? ? "Duration hidden" : elapsed(activity.original["seconds"]) %></p>
+          </details>
+        <% end %>
+      </div>
+      <span><%= row["date"] %> · <%= row["seconds"].nil? ? "Duration hidden" : elapsed(row["seconds"]) %><small>Outside draft</small></span>
+    </div>
+  <% end %>
+  <% if @connection %>
+    <details class="clio-settings">
+      <summary class="text-link">Connection settings <%= icon(:down, 15) %></summary>
+      <p>Disconnecting stops local imports and keeps saved snapshots. Revoke access in Clio to end the grant.</p>
+      <% if @connection.hook_expires_at %>
+        <small>Webhook <%= @connection.hook_secret? ? "verified" : "awaiting confirmation" %> · expires <time data-at="<%= @connection.hook_expires_at.iso8601 %>"></time></small>
+      <% end %>
+      <div class="actions">
+        <%= button_to "Reconnect Clio", clio_authorize_path, class: "btn" if @clio_ready %>
+        <%= button_to "Disconnect locally", clio_disconnect_path, class: "text-link" %>
+      </div>
+    </details>
+  <% end %>
+</section>

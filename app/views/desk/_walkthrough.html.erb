@@ -1,0 +1,8 @@
+<section class="walk" id="walk" data-samples="<%= @samples.to_json %>" hidden>
+  <div>
+    <strong id="step"></strong>
+    <p id="instructions"></p>
+  </div>
+  <button class="btn primary" id="advance"></button>
+  <button class="plain" id="end" aria-label="Leave walkthrough"><%= icon(:close) %></button>
+</section>

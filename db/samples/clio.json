@@ -1,0 +1,7 @@
+{
+  "data": [
+    {"id": 801, "type": "TimeEntry", "matter": {"id": 41}, "user": {"id": 7}, "date": "2027-01-08", "note": "Check trademark classes", "quantity": 1200, "updated_at": "2027-01-08T17:40:00Z"},
+    {"id": 802, "type": "TimeEntry", "matter": {"id": 41}, "user": {"id": 7}, "date": "2027-01-09", "note": "Review search results", "quantity": 2700, "updated_at": "2027-01-09T18:05:00Z"}
+  ],
+  "meta": {"paging": {}}
+}

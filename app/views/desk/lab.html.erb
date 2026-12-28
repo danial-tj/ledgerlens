@@ -1,0 +1,102 @@
+<% content_for :title, "Model lab" %>
+<% test = @report.fetch("test")
+   methods = @report.fetch("methods")
+   model = methods.fetch("model")
+   combined = methods.fetch("assisted")
+   old = methods.fetch("previous") %>
+<div class="heading lab-heading">
+  <div>
+    <h1>Duplicate detection</h1>
+    <div class="crumb">Model comparison <span>·</span> Synthetic billing data</div>
+  </div>
+  <%= link_to root_path(matter_id: @matter.id), class: "btn" do %><%= icon(:left, 15) %>Review desk<% end %>
+</div>
+<div class="lab-grid">
+  <section class="panel experiment" id="experiment" data-model="<%= @rule.fetch("model").to_json %>"
+    data-terms="<%= @rule.fetch("terms").to_json %>"
+    data-window="<%= @rule.fetch("window_minutes") %>" data-threshold="<%= @rule.fetch("threshold") %>">
+    <h2>Compare two recordings</h2>
+    <p class="muted">Both calls belong to the same matter and timekeeper. Adjust the second call to see which method flags it.</p>
+    <div class="sample-track">
+      <div class="sample-row"><span>A</span><strong>Client call</strong>09:00 · 15 min</div>
+      <div class="track"><i></i></div>
+      <div class="sample-row"><span>B</span><strong id="comparison-note"></strong><output id="timing"></output></div>
+      <div class="track"><i id="moving-line"></i></div>
+    </div>
+    <div class="sliders">
+      <label>Start delay <output id="shift"></output><input id="delay" type="range" min="0" max="45" value="3"></label>
+      <label>Duration <output id="duration"></output><input id="length" type="range" min="5" max="30" value="15"></label>
+    </div>
+    <label class="field">Second call description<input id="wording" value="Call w client" maxlength="80" placeholder="Enter a note"></label>
+    <div class="prediction" aria-live="polite">
+      <div><small>Exact rule</small><strong id="exact"></strong></div>
+      <div><small>Logistic regression</small><strong id="prediction"></strong></div>
+    </div>
+    <p class="muted" id="evidence"></p>
+    <%= render "score_parts", parts: {} %>
+    <small>Moving these controls leaves the draft untouched.</small>
+    <% if @actor.demo_key == "harbour-reviewer" %>
+      <div class="try-example">
+        <%= button_to "Review sample pair", demo_shifted_path, class: "btn" %>
+        <small>Adds two fictional meetings three minutes apart to Cedar Lane. Repeat visits preserve your decision.</small>
+      </div>
+    <% end %>
+  </section>
+  <section class="panel results">
+    <h2>Held-out results</h2>
+    <p class="muted"><%= number_with_delimiter(test["entries"]) %> synthetic entries on <%= test["matters"] %> unseen matters. All methods were tested on the same <%= number_with_delimiter(test["positive_pairs"]) %> duplicate pairs.</p>
+    <div class="key"><span>Exact rule</span><span>Logistic regression · V2</span></div>
+    <% { "recall" => "Recall", "precision" => "Precision" }.each do |key, name| %>
+      <h3><%= name %></h3>
+      <% ["exact", "model"].each do |method| %>
+        <% percent = number_to_percentage(100 * methods[method][key], precision: 1) %>
+        <div class="result-bar <%= method %>"><span><i style="width:<%= percent %>"></i></span><strong><%= percent %></strong></div>
+      <% end %>
+    <% end %>
+    <table class="stats">
+      <thead><tr><th>Workload</th><th>Rule</th><th>V1</th><th>V2</th><th>Rule + V2</th></tr></thead>
+      <tbody>
+      <% { "true_positives" => "Found", "missed" => "Missed", "false_positives" => "False alerts", "false_per_100" => "False / 100 entries" }.each do |key, label| %>
+        <tr><td><%= label %></td><% %w[exact previous model assisted].each do |method| %><td><%= number_with_delimiter(methods[method][key].round(2)) %></td><% end %></tr>
+      <% end %>
+      </tbody>
+    </table>
+    <div class="finding"><%= icon(:info, 19) %><p>V2 found <%= model["true_positives"] - old["true_positives"] %> more duplicates with <%= old["false_positives"] - model["false_positives"] %> fewer false alerts than V1. Combining V2 with every exact match would raise false alerts to <%= combined["false_per_100"].round(2) %> per 100 entries, above our <%= @rule["budget"] %> target. Reviewers choose when to scan.</p></div>
+  </section>
+</div>
+<% if @feedback %>
+  <section class="feedback-summary" aria-labelledby="feedback-title">
+    <div>
+      <h2 id="feedback-title">Reviewer feedback</h2>
+      <p>Confirmed suggestions in <%= @actor.workspace.name %>. Labels are optional and separate from billing decisions.</p>
+      <% if @feedback["duplicate"].to_i + @feedback["distinct"].to_i > 0 %>
+        <%= link_to "Download labelled pairs", model_feedback_path, class: "text-link", download: true %>
+        <small>JSON includes scores and numeric features. Names, notes and fees stay private.</small>
+      <% end %>
+    </div>
+    <dl>
+      <% { "duplicate" => "Same work", "distinct" => "Different work", nil => "Skipped" }.each do |label, name| %>
+        <div><dt><%= name %></dt><dd><%= @feedback.fetch(label, 0) %></dd></div>
+      <% end %>
+    </dl>
+  </section>
+<% end %>
+<section class="panel methodology">
+  <h2>Where the model went wrong</h2>
+  <p class="muted">V2 missed <%= model["missed"] %> pairs. <%= model["missed"] - test["missed_by_window"] %> scored below <%= @rule["threshold"] %> and <%= test["missed_by_window"] %> fell outside the <%= @rule["window_minutes"] %>-minute window.</p>
+  <div class="misses">
+    <% (@report["misses"] + @report["false_examples"]).each do |miss| %>
+      <div><strong><%= miss["why"] %></strong>
+        <% [miss["a"], miss["b"]].each do |entry| %>
+          <p><%= entry["time"] %> · <%= entry["minutes"] %> min · <%= entry["note"] %></p>
+        <% end %>
+      </div>
+    <% end %>
+  </div>
+  <details>
+    <summary>Evaluation method <%= icon(:down, 16) %></summary>
+    <p>We split by matter before pairing entries. Training used 96 matters, validation used 160 and the final test used <%= test["matters"] %>. We removed <%= test["retries_removed"] %> repeated operations. Of the remaining candidate pairs, <%= test["candidate_positive"] %> were duplicates and <%= test["candidate_negative"] %> were distinct.</p>
+    <p>V2 adds shorthand expansion, relative duration difference and a check for back-to-back calls to V1’s timing and note features. We compared 15- and 30-minute windows, choosing the highest validation recall within <%= @rule["selection_cap"] %> false alerts per 100 entries. Scores come from synthetic data and may behave differently on real work.</p>
+  </details>
+</section>
+<%= javascript_include_tag "lab", defer: true %>

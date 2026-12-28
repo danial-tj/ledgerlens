@@ -1,0 +1,116 @@
+LedgerLens • macOS and Linux ARM64 • 27 December 2026
+Selected output from local commands. Timings and database IDs vary by run.
+Local CLI checks ran the same job scripts used in .github/workflows/verify.yml.
+
+macOS • RAILS_ENV=test bin/rails test
+Run options: --seed 28874
+Finished in 1.663199s, 28.8600 runs/s, 281.3855 assertions/s.
+48 runs, 468 assertions, 0 failures, 0 errors, 0 skips
+
+macOS • bin/rails zeitwerk:check
+All is good!
+
+macOS • bin/check-worker and bin/smoke --screens tmp/ai-views
+PASS persisted export 39 via Redis and Sidekiq, CAD 90.00, 35452 bytes
+PASS interactive model, immutable invoice version and fixture reimport
+PASS manual entry, mobile amounts, responsive layout, keyboard and workspace switch
+PASS sample shortcut, overlap selection, keyboard search, navigation and review at 10 widths
+PASS search by note and date, open matching row, simulated Clio import and Canadian setup
+PASS frozen scorer, optional scan, unchanged draft and decision preview at five widths
+PASS browser smoke
+PASS simulated offline → killed Node timer process → SQLite recovery → dropped Rails acknowledgement → two reconnects → one CAD 45 charge and one creation event
+
+Python and Clio configuration • bin/ci model
+............
+----------------------------------------------------------------------
+Ran 12 tests in 0.250s
+
+OK
+PASS Canada setup with hidden input, private file permissions and fictional values
+
+SQLite, TypeScript and Expo iOS export • bin/ci mobile
+✔ simulated connection failures are account-specific and consume only one successful response (0.818458ms)
+✔ offline restart, lost acknowledgement and two reconnects preserve one UUID and body (4.020625ms)
+✔ an account switch does not upload another person's outstanding entry (0.263041ms)
+✔ an invalid clock and a failed queue insert both leave the timer running (0.575583ms)
+✔ rate limit defers retries and conflicts remain visible (0.441083ms)
+✔ 429 covers new entries and restarts without delaying another account (3.101875ms)
+✔ a draft rate limit keeps the longest HTTP deadline and ignores malformed dates (0.240375ms)
+ℹ tests 7
+ℹ suites 0
+ℹ pass 7
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 57.412458
+npm notice run tsc --noEmit
+npm notice run expo export --platform ios --output-dir .expo/export
+iOS Bundled 1372ms index.ts (777 modules)
+Exported: .expo/export
+
+Linux ARM64 • bin/ci ledger • isolated Docker Compose stack
+Run options: --seed 58099
+Finished in 1.897387s, 25.2980 runs/s, 246.6551 assertions/s.
+48 runs, 468 assertions, 0 failures, 0 errors, 0 skips
+PASS persisted export 1 via Redis and Sidekiq, CAD 90.00, 35452 bytes
+PASS interactive model, immutable invoice version and fixture reimport
+PASS manual entry, mobile amounts, responsive layout, keyboard and workspace switch
+PASS sample shortcut, overlap selection, keyboard search, navigation and review at 10 widths
+PASS search by note and date, open matching row, simulated Clio import and Canadian setup
+PASS frozen scorer, optional scan, unchanged draft and decision preview at five widths
+PASS optional feedback, confirmation, workspace counts and numeric export
+PASS browser smoke
+PASS simulated offline → killed Node timer process → SQLite recovery → dropped Rails acknowledgement → two reconnects → one CAD 45 charge and one creation event
+
+Offline feedback • evaluation/feedback.py with a rolled-back Cedar Lane test decision
+One distinct-work label from a single fictional matter passed from Rails into Python.
+160 synthetic validation matters, 0.75 threshold held fixed, held-out set untouched.
+Frozen       846 found    38 false alerts    90 missed
+Candidate    839 found    37 false alerts    97 missed
+The candidate stayed offline. The frozen model did not change.
+
+Earlier demonstrations and repeated race checks
+Concurrency • RAILS_ENV=test bin/rails test test/services/concurrency_test.rb
+Five additional runs, seeds 23995, 52478, 31976, 20100 and 59579.
+Each finished with 6 runs, 24 assertions, 0 failures, 0 errors, 0 skips.
+
+Recorded demonstrations • fictional records
+docs/ledgerlens-demo.mp4 • 76.68 s • browser demo, corrected CAD 90 draft and model comparison.
+docs/ios-recovery.mp4 • 80.20 s • iOS Simulator, Expo Go, native SQLite.
+Development switches simulated the outage and discarded the first successful reply.
+The app process was terminated and relaunched. Two reconnects left no pending uploads.
+Local Rails requests returned 201 for creation and 200 for replay. One CAD 1.05 charge.
+The separate automated Node process test uses a 15-minute interval and CAD 45.
+No physical device or radio test was performed.
+
+Synthetic benchmark • evaluation/scorer.json and evaluation/comparison.json
+Selected the 30-minute window and 0.75 threshold on validation matters before testing.
+256 unseen matters, 15,466 unique entries, 1,071 retries removed, 1,471 duplicate pairs.
+Method                  Found  Missed   False  Precision    Recall   False/100
+Exact times               667     804      48     93.29%    45.34%       0.310
+Original model          1,150     321      67     94.49%    78.18%       0.433
+Updated model           1,339     132      41     97.03%    91.03%       0.265
+Exact or updated        1,339     132      86     93.96%    91.03%       0.556
+The combined policy exceeds the 0.50 target. Scoring remains an optional reviewer action.
+
+Earlier verification • search and Canadian trial
+Synthetic search • bin/compare-search
+MySQL 9.7.4, Elasticsearch 9.6.0
+Synthetic rows 10000, measured pairs 120, one serial client
+Machine aarch64-linux, vCPUs 3, 3896 MiB guest
+mysql p50 0.73 ms, p95 1.28 ms
+elastic p50 2.80 ms, p95 4.52 ms
+mysql edit visible in 5.87 ms (20 ms polling)
+elastic edit visible in 877.87 ms (20 ms polling)
+PASS identical top 25, workspace, exclusion, edit and deletion checks
+
+Canadian Clio Manage trial • 2026-12-25 • manual OAuth and two repeat syncs
+PASS Activities read access only. Two unique source records after all three imports.
+PASS Source durations of 1,200 and 2,700 seconds. No local time entries or reviews on the test matter.
+PASS Encrypted OAuth credentials in MySQL and user-only local settings. No client secret or access or refresh token in five project logs.
+
+Limits
+Automated Clio tests use simulated HTTP responses. The live trial covered read-only OAuth and manual imports.
+Webhook delivery, verification and renewal were tested locally. There was no live webhook subscription.
+Model performance reflects synthetic entries. Training and evaluation did not use trial data.

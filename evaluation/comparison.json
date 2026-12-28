@@ -1,0 +1,148 @@
+{
+  "synthetic": true,
+  "version": 2,
+  "seed": 18202,
+  "test": {
+    "matters": 256,
+    "entries": 15466,
+    "retries_removed": 1071,
+    "positive_pairs": 1471,
+    "candidate_positive": 1471,
+    "candidate_negative": 4022,
+    "missed_by_window": 0
+  },
+  "methods": {
+    "exact": {
+      "true_positives": 667,
+      "false_positives": 48,
+      "missed": 804,
+      "precision": 0.9328671328671329,
+      "recall": 0.45343303874915025,
+      "false_per_100": 0.3103582050950472,
+      "intervals": {
+        "recall": [
+          0.4294184009589907,
+          0.47904244739761076
+        ],
+        "precision": [
+          0.9130419769397069,
+          0.9514705882352941
+        ],
+        "false_per_100": [
+          0.2194015674366082,
+          0.40569649542196645
+        ]
+      }
+    },
+    "previous": {
+      "true_positives": 1150,
+      "false_positives": 67,
+      "missed": 321,
+      "precision": 0.9449465899753492,
+      "recall": 0.7817811012916384,
+      "false_per_100": 0.43320832794517006,
+      "intervals": {
+        "recall": [
+          0.7598632763824662,
+          0.8016032064128257
+        ],
+        "precision": [
+          0.9318167458068468,
+          0.9580600720873157
+        ],
+        "false_per_100": [
+          0.3248683856656394,
+          0.5372769401651014
+        ]
+      }
+    },
+    "model": {
+      "true_positives": 1339,
+      "false_positives": 41,
+      "missed": 132,
+      "precision": 0.9702898550724638,
+      "recall": 0.9102651257647859,
+      "false_per_100": 0.26509763351868615,
+      "intervals": {
+        "recall": [
+          0.8953878503177067,
+          0.9236439215772219
+        ],
+        "precision": [
+          0.9615363636363636,
+          0.9790462427745664
+        ],
+        "false_per_100": [
+          0.18650537235291823,
+          0.34275588722988554
+        ]
+      }
+    },
+    "assisted": {
+      "true_positives": 1339,
+      "false_positives": 86,
+      "missed": 132,
+      "precision": 0.9396491228070175,
+      "recall": 0.9102651257647859,
+      "false_per_100": 0.5560584507952929,
+      "intervals": {
+        "recall": [
+          0.8953878503177067,
+          0.9236439215772219
+        ],
+        "precision": [
+          0.9275349181826781,
+          0.9508464345369951
+        ],
+        "false_per_100": [
+          0.44923220502366934,
+          0.6712396308056422
+        ]
+      }
+    }
+  },
+  "misses": [
+    {
+      "a": {
+        "time": "12:15",
+        "minutes": 15,
+        "note": "Revise application"
+      },
+      "b": {
+        "time": "12:35",
+        "minutes": 20,
+        "note": "Revise application follow up"
+      },
+      "why": "Below the score threshold"
+    },
+    {
+      "a": {
+        "time": "13:30",
+        "minutes": 10,
+        "note": "Draft lease agreement"
+      },
+      "b": {
+        "time": "13:40",
+        "minutes": 10,
+        "note": "Lease draft"
+      },
+      "why": "Below the score threshold"
+    }
+  ],
+  "false_examples": [
+    {
+      "a": {
+        "time": "15:45",
+        "minutes": 60,
+        "note": "Draft lease agreement"
+      },
+      "b": {
+        "time": "15:55",
+        "minutes": 60,
+        "note": "Draft lease agreement"
+      },
+      "why": "Separate sessions flagged by the model"
+    }
+  ],
+  "advisory_eligible": true
+}

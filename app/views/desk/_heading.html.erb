@@ -1,0 +1,22 @@
+<div class="heading">
+  <div>
+    <details class="menu matters">
+      <summary title="Change matter"><h1><%= @matter.name %></h1><%= icon(:down, 19) %></summary>
+      <div class="popover">
+        <p class="menu-title">Select a matter</p>
+        <% @matters.each do |matter| %>
+          <%= link_to url_for(matter_id: matter.id), class: "item" do %>
+            <span><strong><%= matter.name %></strong><small><%= matter.client %> · <%= matter.reference %></small></span>
+            <%= icon(:check) if matter == @matter %>
+          <% end %>
+        <% end %>
+      </div>
+    </details>
+    <div class="byline"><%= @matter.client %><i></i><span class="ref"><%= @matter.reference %></span><i></i><%= money(@matter.hourly_rate_cents).delete_suffix(".00") %>/hr</div>
+  </div>
+  <% if action_name == "show" %>
+    <button class="btn primary log-button" data-open="entry"><%= icon(:add, 17) %>Log time</button>
+  <% else %>
+    <%= link_to root_path(matter_id: @matter.id), class: "btn" do %><%= icon(:left, 15) %>Review desk<% end %>
+  <% end %>
+</div>

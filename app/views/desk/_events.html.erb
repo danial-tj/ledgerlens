@@ -1,0 +1,23 @@
+<ol class="events <%= 'compact' if compact %>">
+  <% events.each do |event| %>
+    <li>
+      <span class="timeline"><%= icon(event[:event_type] == "entry_created" ? :clock : :check, 14) %></span>
+      <div>
+        <strong><%= audit_title(event) %></strong>
+        <small><%= event[:actor] %> · <time data-at="<%= event[:at] %>"><%= event[:at] %></time></small>
+        <% unless compact %>
+          <% if event[:reason] %><p class="reason"><%= event[:reason] %></p><% end %>
+          <% if event[:review_reason] %><small><%= event[:review_reason] %></small><% end %>
+          <small class="event-meta">
+            Event #<%= event[:id] %>
+            <% if event[:time_entry_id] %> · Entry #<%= event[:time_entry_id] %><% end %>
+            <% if event[:review_id] %> · Review #<%= event[:review_id] %><% end %>
+            <% if event[:related_review_ids].any? %> · <%= event[:review_id] ? "Superseded" : "Opened" %> <%= "review".pluralize(event[:related_review_ids].size) %> #<%= event[:related_review_ids].join(", #") %><% end %>
+          </small>
+        <% end %>
+      </div>
+      <span class="change"><%= money(event[:before_cents]) %><%= icon(:arrow, 14) %><strong><%= money(event[:after_cents]) %></strong></span>
+    </li>
+  <% end %>
+</ol>
+<% if events.empty? %><p class="blank">Saved entries and decisions will appear here.</p><% end %>

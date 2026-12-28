@@ -1,0 +1,67 @@
+<% if @samples %>
+  <dialog id="demo" aria-labelledby="demo-title">
+    <button class="plain close" aria-label="Close" data-close><%= icon(:close) %></button>
+    <h2 id="demo-title">Run the billing demo</h2>
+    <p>Record a call as Alex Morgan. Retry it after a lost response, then add a separate call and a possible duplicate.</p>
+    <p>Switch to Maya Patel to decide which calls to bill.</p>
+    <p class="reason">Starting a demo clears sample entries A, B and C and their reviews. Your own entries stay in place.</p>
+    <button class="btn primary wide" id="start-demo"><%= icon(:play, 17) %>Start demo</button>
+    <p role="alert" hidden></p>
+  </dialog>
+<% end %>
+<dialog id="entry" aria-labelledby="entry-title">
+  <button class="plain close" aria-label="Close" data-close><%= icon(:close) %></button>
+  <h2 id="entry-title">Log time</h2>
+  <p><%= @matter.client %> · <%= @matter.name %> · <%= money(@matter.hourly_rate_cents) %> / hr</p>
+  <% if @actor.reviewer? %>
+    <p>You’re viewing this matter as a reviewer. Switch to the timekeeper to record a new entry.</p>
+    <button class="btn primary wide" data-switch="<%= @actor.workspace.slug %>-timekeeper" data-reopen>Switch to timekeeper<%= icon(:arrow, 17) %></button>
+  <% else %>
+    <form id="log-time">
+      <label class="field">Work description<input name="note" required maxlength="500" placeholder="Client call" autofocus></label>
+      <label class="field">Start · <span data-zone>UTC</span><input type="datetime-local" name="start" required step="1"></label>
+      <label class="field">End · <span data-zone>UTC</span><input type="datetime-local" name="end" required step="1"></label>
+      <button class="btn primary wide">Save entry</button>
+    </form>
+  <% end %>
+  <p role="alert" hidden></p>
+</dialog>
+<% if @review && @actor.reviewer? %>
+  <dialog id="confirm" aria-labelledby="confirm-title">
+    <button class="plain close" aria-label="Close" data-close><%= icon(:close) %></button>
+    <h2 id="confirm-title"></h2>
+    <p id="confirm-summary" data-total="<%= money(@draft[:total_cents]) %>"></p>
+    <p id="confirm-reason" class="reason"></p>
+    <% if @scanning %>
+      <label class="field" for="feedback">Model feedback (optional)</label>
+      <select class="pair-label" id="feedback" aria-describedby="feedback-note">
+        <option value="">Skip feedback</option>
+        <option value="duplicate">Same work recorded twice</option>
+        <option value="distinct">Two different activities</option>
+      </select>
+      <small id="feedback-note">A label helps evaluate matches locally. It has no effect on billing.</small>
+    <% end %>
+    <div class="actions">
+      <button class="btn" data-close>Cancel</button>
+      <button class="btn primary" id="confirm-decision">Confirm decision</button>
+    </div>
+    <p role="alert" hidden></p>
+  </dialog>
+<% end %>
+<% @draft[:entries].each do |entry| %>
+  <dialog id="entry-<%= entry[:id] %>" aria-label="<%= entry[:label] %> details">
+    <button class="plain close" aria-label="Close" data-close><%= icon(:close) %></button>
+    <h2><%= entry[:label] %></h2>
+    <p class="reason"><%= entry[:note] %></p>
+    <dl>
+      <dt>Timekeeper</dt><dd><%= entry[:timekeeper] %></dd>
+      <dt>Start</dt><dd><time data-at="<%= entry[:started_at] %>"></time></dd>
+      <dt>End</dt><dd><time data-at="<%= entry[:ended_at] %>"></time></dd>
+      <dt>Elapsed</dt><dd><%= elapsed(entry[:duration_seconds]) %></dd>
+      <dt>Rate at capture</dt><dd><%= money(entry[:hourly_rate_cents]) %> / hour</dd>
+      <dt>Line amount</dt><dd><%= money(entry[:amount_cents]) %></dd>
+      <dt>In draft</dt><dd><%= entry[:included] ? "Yes" : "No" %></dd>
+    </dl>
+    <small>Recording ID</small><code><%= entry[:client_entry_id] %></code>
+  </dialog>
+<% end %>

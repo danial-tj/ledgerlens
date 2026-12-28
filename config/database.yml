@@ -1,0 +1,21 @@
+default: &default
+  adapter: mysql2
+  encoding: utf8mb4
+  collation: utf8mb4_0900_ai_ci
+  pool: <%= ENV.fetch("RAILS_MAX_THREADS", 8) %>
+  host: <%= ENV.fetch("DB_HOST", "localhost").to_json %>
+  port: <%= ENV.fetch("DB_PORT", 3306) %>
+  socket: <%= ENV["DB_SOCKET"].to_json %>
+  username: <%= ENV.fetch("DB_USERNAME", "ledgerlens").to_json %>
+  password: <%= ENV.fetch("DB_PASSWORD", "ledgerlens_local").to_json %>
+
+development:
+  <<: *default
+  database: ledgerlens_development
+
+test:
+  <<: *default
+  database: <%= ENV["LEDGERLENS_BROWSER_TEST"] == "1" ? "ledgerlens_browser" : "ledgerlens_test" %>
+
+production:
+  url: <%= ENV["DATABASE_URL"].to_json %>

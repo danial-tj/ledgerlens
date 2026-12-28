@@ -1,0 +1,54 @@
+<% content_for :title, "Billing history" %>
+<div class="heading">
+  <div>
+    <h1>Billing history</h1>
+    <p class="crumb"><%= @actor.workspace.name %> <span>·</span> Dates and times in UTC</p>
+  </div>
+  <%= link_to "Clear filters", history_path, class: "text-link" %>
+</div>
+<%= form_with url: history_path, method: :get, class: "history-filters", role: "search" do |f| %>
+  <label class="field history-note">Entry note
+    <%= f.search_field :q, value: @filters[:q], maxlength: 200, placeholder: "Search work descriptions", autocomplete: "off" %>
+  </label>
+  <label class="field">Matter
+    <%= f.select :matter, @matters.map { |m| ["#{m.client} · #{m.name}", m.id] }, { include_blank: "All matters", selected: @filters[:matter] } %>
+  </label>
+  <label class="field">Timekeeper
+    <%= f.select :staff, @staff.map { |s| [s.name, s.id] }, { include_blank: "All timekeepers", selected: @filters[:staff] } %>
+  </label>
+  <label class="field">From<%= f.date_field :from, value: @filters[:from] %></label>
+  <label class="field">Through<%= f.date_field :to, value: @filters[:to] %></label>
+  <label class="field">Billing state
+    <%= f.select :state, [["In draft", "active"], ["Excluded", "excluded"], ["All entries", "all"]], selected: @filters[:state] %>
+  </label>
+  <button class="btn primary"><%= icon(:search, 16) %>Search history</button>
+<% end %>
+<% if @filter_error %>
+  <p class="notice" role="alert"><%= @filter_error %></p>
+<% else %>
+  <section class="panel history-results">
+    <div class="panel-head">
+      <h2><%= pluralize(@history.count, "entry") %></h2>
+      <small>Newest first</small>
+    </div>
+    <% @history.rows.each do |entry| %>
+      <% status = !entry.included? ? "excluded" : (@history.pending_ids.include?(entry.id) ? "flagged" : "included") %>
+      <%= link_to root_path(matter_id: entry.matter_id, anchor: "record-#{entry.id}"), class: "history-row #{status}" do %>
+        <span><strong><%= entry.note %></strong><small><%= entry.matter.client %> · <%= entry.matter.name %></small></span>
+        <span><%= entry.timekeeper.name %><small><%= entry.started_at.utc.strftime("%b %-d, %Y · %H:%M:%S") %></small></span>
+        <span class="status <%= status %>"><%= icon({ "flagged" => :waiting, "included" => :included, "excluded" => :off }.fetch(status), 15) %><%= status == "flagged" ? "In review" : status.capitalize %></span>
+        <span><strong class="amount"><%= money(entry.amount_cents) %></strong><small><%= elapsed(entry.duration_seconds) %></small></span>
+      <% end %>
+    <% end %>
+    <% if @history.rows.empty? %>
+      <div class="blank"><%= icon(:search, 23) %><h3>No matching entries</h3><p>Try a different note or date range. Choose All entries to include excluded work.</p></div>
+    <% end %>
+    <% if @history.pages > 1 %>
+      <nav class="invoice-line" aria-label="History pages">
+        <%= link_to "Previous", history_path(@filters.merge(page: @history.page-1)), class: "btn" if @history.page > 1 %>
+        <small>Page <%= @history.page %> of <%= @history.pages %></small>
+        <%= link_to "Next", history_path(@filters.merge(page: @history.page+1)), class: "btn" if @history.page < @history.pages %>
+      </nav>
+    <% end %>
+  </section>
+<% end %>

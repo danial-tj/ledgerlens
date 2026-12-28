@@ -1,0 +1,18 @@
+<% base = DuplicateSuggestions::RULE.dig("model", "intercept")
+   terms = DuplicateSuggestions::LABELS.keys.to_h { |key| [key, parts.fetch(key, 0.0)] }
+   limit = [terms.values.map(&:abs).max, 0.001].max %>
+<details class="score-parts">
+  <summary>What influenced this score? <%= icon(:down, 14) %></summary>
+  <div class="parts-intro">Each bar shows one feature’s contribution in log-odds. Positive values raise the score. Negative values lower it.</div>
+  <div class="parts-list">
+    <% terms.each do |key, value| %>
+      <div class="part" data-feature="<%= key %>">
+        <span><%= DuplicateSuggestions::LABELS.fetch(key) %></span>
+        <i aria-hidden="true"><b class="<%= "negative" if value.negative? %>" style="width:<%= 50.0 * value.abs / limit %>%"></b></i>
+        <output><%= value.zero? ? "0.00" : format("%+.2f", value) %></output>
+      </div>
+    <% end %>
+  </div>
+  <div class="parts-total">Baseline <%= format("%.2f", base) %> <span>Total <output data-logit><%= format("%+.2f", base + terms.values.sum) %></output></span></div>
+  <div class="parts-intro">The model converts the total to a score between 0 and 1. Features can overlap. Repeated wording alone can lower the score because separate calls often share a note.</div>
+</details>

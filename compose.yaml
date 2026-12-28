@@ -1,0 +1,68 @@
+name: ledgerlens
+x-app: &app
+  build:
+    context: .
+    target: runtime
+  environment:
+    DB_HOST: db
+    DB_USERNAME: ledgerlens
+    DB_PASSWORD: ${DB_PASSWORD:-ledgerlens_local}
+    REDIS_URL: redis://redis:6379/0
+  depends_on:
+    db:
+      condition: service_healthy
+    redis:
+      condition: service_healthy
+
+services:
+  db:
+    image: mysql:9.7.4
+    environment:
+      MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD:-ledgerlens_local_admin}
+      MYSQL_USER: ledgerlens
+      MYSQL_PASSWORD: ${DB_PASSWORD:-ledgerlens_local}
+      MYSQL_DATABASE: ledgerlens_development
+    volumes:
+      - mysql_data:/var/lib/mysql
+      - ./db/docker-init.sql:/docker-entrypoint-initdb.d/01-ledgerlens.sql:ro
+    healthcheck:
+      test: ["CMD-SHELL", "MYSQL_PWD=$$MYSQL_PASSWORD mysql -h 127.0.0.1 -u ledgerlens ledgerlens_test -e 'SELECT 1'"]
+      interval: 3s
+      timeout: 5s
+      retries: 40
+      start_period: 15s
+  redis:
+    image: redis:8-alpine
+    command: ["redis-server", "--appendonly", "yes"]
+    volumes:
+      - redis_data:/data
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 3s
+      timeout: 3s
+      retries: 15
+  app:
+    <<: *app
+    command: ["sh", "-ec", "bin/rails db:prepare db:seed && exec bin/rails server -b 0.0.0.0 -p 3000 -P /tmp/ledgerlens.pid"]
+    ports:
+      - "127.0.0.1:${APP_PORT:-3100}:3000"
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "http://localhost:3000/up"]
+      interval: 5s
+      timeout: 5s
+      retries: 30
+  worker:
+    <<: *app
+    command: ["bundle", "exec", "sidekiq", "-c", "3"]
+    depends_on:
+      app:
+        condition: service_healthy
+  smoke:
+    <<: *app
+    profiles: ["smoke"]
+    build:
+      context: .
+      target: browser
+volumes:
+  mysql_data:
+  redis_data:
